@@ -1,0 +1,108 @@
+# backend/swagger.yaml
+
+openapi: 3.0.0
+info:
+  title: Advanced Movie Search Engine API (Production Ready)
+  version: 1.0.0
+  description: |
+    An intelligent search system leveraging Elasticsearch, Redis, and BullMQ for scalable movie discovery.
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local Development Server
+tags:
+  - name: Search
+    description: Core search and discovery operations.
+  - name: Admin
+    description: Background job management and data synchronization (BullMQ).
+  - name: Recommendation
+    description: Content-based movie similarity lookups.
+paths:
+  /search:
+    get:
+      tags:
+        - Search
+      summary: Executes Fuzzy Search with Advanced Filtering and Pagination
+      description: Returns highly relevant movies, supporting typos, genre, year, and rating filters. Results are cached in Redis.
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+          description: Search query string (title, overview, cast). Supports fuzziness/typos.
+        - in: query
+          name: genres
+          schema:
+            type: string
+          description: Comma-separated list of genres (e.g., Action,Thriller).
+        - in: query
+          name: minRating
+          schema:
+            type: number
+            format: float
+          description: Minimum average rating (e.g., 7.5).
+        - in: query
+          name: minYear
+          schema:
+            type: integer
+          description: Minimum release year (e.g., 2015).
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: size
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Successful search response (may be served from Redis Cache).
+        '500':
+          description: Server error, handled by global error middleware.
+
+  /suggest:
+    get:
+      tags:
+        - Search
+      summary: Real-time Autocomplete Suggestions
+      description: Provides fast suggestions based on the movie title, optimized for sub-80ms latency.
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+          required: true
+          description: Partial query string (min 2 characters).
+      responses:
+        '200':
+          description: List of suggested movie titles.
+
+  /recommend/{id}:
+    get:
+      tags:
+        - Recommendation
+      summary: Gets content-based movie recommendations
+      description: Uses the pre-computed TF-IDF Cosine Similarity matrix to return similar movie IDs.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: The Movie ID to find similar movies for.
+      responses:
+        '200':
+          description: Successful recommendation list.
+
+  /admin/reindex:
+    post:
+      tags:
+        - Admin
+      summary: Triggers Full Data Re-Indexing Job (Asynchronous)
+      description: Sends a request to the BullMQ worker to delete the old Elasticsearch index, re-create the mapping, and sync all movie data from MongoDB. This runs in the background.
+      responses:
+        '202':
+          description: Job accepted and queued for background processing.
+        '500':
+          description: Failed to add job to the BullMQ queue.

@@ -1,0 +1,30 @@
+# ------------------------------------------------
+# GLOBAL IGNORES (Folders used by Docker/OS)
+# ------------------------------------------------
+.DS_Store
+.env
+.idea
+.vscode/
+
+# ------------------------------------------------
+# RAW DATA & ML ARTIFACTS
+# ------------------------------------------------
+# Ignored to prevent pushing large CSVs and the final matrix
+data/
+backend/src/data/*.json
+scripts/*.json
+
+# ------------------------------------------------
+# DOCKER & CONTAINERS
+# ------------------------------------------------
+# Ignore Docker volumes and temporary files
+*.volume
+*.swp
+
+# ------------------------------------------------
+# BUILD OUTPUTS (Will be created inside subfolders)
+# ------------------------------------------------
+# Build cache/output folders generated during runtime
+node_modules
+dist
+logs

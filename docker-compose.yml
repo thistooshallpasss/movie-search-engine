@@ -1,0 +1,92 @@
+version: '3.8'
+
+services:
+  # 1. Database: MongoDB
+  mongodb:
+    image: mongo:6.0
+    container_name: mongodb_movie
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=mongouser
+      - MONGO_INITDB_ROOT_PASSWORD=mongopass
+      - MONGO_INITDB_DATABASE=movie_search_db
+    volumes:
+      - mongo-data:/data/db
+
+  # 2. Elasticsearch
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.15
+    container_name: elasticsearch_movie
+    restart: always
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    ports:
+      - "9200:9200"
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+
+  # 3. Redis Cache + BullMQ Queue backend
+  redis:
+    image: redis:6.2-alpine
+    container_name: redis_movie
+    restart: always
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+
+  # 4. Backend API (Express)
+  api:
+    build:
+      context: . # Build root-level context
+      dockerfile: backend/Dockerfile # Path to Dockerfile
+    container_name: movie_api
+    restart: on-failure
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - MONGO_URI=mongodb://mongouser:mongopass@mongodb:27017/movie_search_db?authSource=admin
+      - ELASTIC_NODE=http://elasticsearch:9200
+      - ELASTIC_INDEX_NAME=movies
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - CACHE_EXPIRATION_SECONDS=3600
+    depends_on:
+      - mongodb
+      - elasticsearch
+      - redis
+
+  # 5. Background Worker (BullMQ)
+  worker:
+    build:
+      context: . # Build root-level context
+      dockerfile: backend/Dockerfile # Path to Dockerfile
+    container_name: movie_worker
+    restart: on-failure
+    command: node dist/jobs/indexer.job.js
+    environment:
+      - MONGO_URI=mongodb://mongouser:mongopass@mongodb:27017/movie_search_db?authSource=admin
+      - ELASTIC_NODE=http://elasticsearch:9200
+      - ELASTIC_INDEX_NAME=movies
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - mongodb
+      - elasticsearch
+      - redis
+      - api
+
+volumes:
+  mongo-data:
+  es-data:
+  redis-data:

@@ -1,0 +1,22 @@
+//api used here
+
+thunderclient-- http://localhost:3000/api/v1/admin/reindex
+http://localhost:3000/
+
+http://localhost:3000/api/v1/search?q=batman&genres=Action,Thriller&minRating=8.0
+
+
+http://localhost:3000/api/v1/suggest?q=ave
+
+http://localhost:3000/api/v1/suggest
+
+http://localhost:3000/api/v1/search
+
+http://localhost:3000/api/v1/search?q=star&minYear=2010&maxYear=2020
+
+http://localhost:3000/docs/
+
+http://localhost:3000/api/v1/search?q=intersteller
+
+http://localhost:3000/api/v1/recommend/1
+

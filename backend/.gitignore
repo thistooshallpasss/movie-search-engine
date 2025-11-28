@@ -1,0 +1,14 @@
+# ------------------------------------------------
+# BACKEND SPECIFIC IGNORES
+# ------------------------------------------------
+/node_modules
+/dist
+/logs
+
+# TS/Node.js artifacts
+npm-debug.log*
+yarn-error.log*
+*.tsbuildinfo
+
+# Sensitive config (Though already ignored by root .env)
+.env

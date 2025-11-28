@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+/* Custom theme + transitions */
+@layer base {
+  :root {
+    --color-bg-light: #f3f4f6;
+    --color-bg-dark: #0D1117;
+  }
+
+  html {
+    transition: background-color 0.3s, color 0.3s;
+    font-family: 'Inter', sans-serif;
+  }
+
+  html.light body {
+    background-color: var(--color-bg-light);
+    color: #111827;
+  }
+
+  html.dark body {
+    background-color: var(--color-bg-dark);
+    color: #e5e5e5;
+  }
+}
